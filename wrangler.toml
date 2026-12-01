@@ -1,0 +1,21 @@
+name = "tellglass-email-worker"
+main = "src/index.ts"
+compatibility_date = "2024-01-14"
+
+# Email Worker configuration
+[email]
+name = "EMAIL"
+
+# Environment variables
+[vars]
+API_BASE_URL = "https://api.tellglass.org"
+MAX_EMAIL_SIZE_MB = "10"
+RATE_LIMIT_PER_HOUR = "10"
+
+# Production environment
+[env.production]
+vars = { API_BASE_URL = "https://api.tellglass.org" }
+
+# Staging environment
+[env.staging]
+vars = { API_BASE_URL = "https://staging-api.tellglass.org" }
