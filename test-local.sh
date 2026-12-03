@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Quick test script for Tellglass Email Worker
+# Quick test script for Sting9 Email Worker
 # Usage: ./test-local.sh [fixture-name]
 # Example: ./test-local.sh gmail-forward
 
@@ -21,7 +21,7 @@ echo ""
 
 curl -v -X POST 'http://localhost:8787/cdn-cgi/handler/email' \
   --url-query 'from=test@example.com' \
-  --url-query 'to=submit@tellglass.org' \
+  --url-query 'to=submit@sting9.org' \
   --data-binary "@$FIXTURE_PATH"
 
 echo ""

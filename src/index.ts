@@ -7,6 +7,7 @@ import type { Env, RateLimitEntry } from './types';
 import { parseEmail } from './parser';
 import { extractPhishingEmail } from './extractor';
 import { submitWithRetry } from './api-client';
+import { storeRawEmail } from './raw-store';
 import { streamToArrayBuffer, isEmailTooLarge, hashEmail } from './utils';
 
 // In-memory rate limiting storage (resets on worker restart)
@@ -24,7 +25,7 @@ export default {
     if (url.pathname === '/cdn-cgi/handler/email' && request.method === 'POST') {
       try {
         const from = url.searchParams.get('from') || 'unknown@example.com';
-        const to = url.searchParams.get('to') || 'submit@tellglass.org';
+        const to = url.searchParams.get('to') || 'submit@sting9.org';
         const rawEmail = await request.arrayBuffer();
 
         console.log('🧪 Local testing mode - simulating email receipt');
@@ -85,7 +86,22 @@ export default {
         size: message.rawSize,
       });
 
-      // Check email size limit
+      // Buffer once — raw stream is single-use; archive before any processing gates
+      console.log('💾 Archiving raw email to R2...');
+      const rawEmail = await streamToArrayBuffer(message.raw);
+      const archiveKey = await storeRawEmail(env, rawEmail, {
+        from: message.from,
+        to: message.to,
+        subject: message.headers.get('subject'),
+        messageId: message.headers.get('message-id'),
+        rawSize: message.rawSize || rawEmail.byteLength,
+      });
+
+      if (archiveKey) {
+        console.log('💾 Raw email archived:', { key: archiveKey });
+      }
+
+      // Check email size limit (archive already saved)
       const maxSizeMB = parseInt(env.MAX_EMAIL_SIZE_MB || '10', 10);
       if (isEmailTooLarge(message.rawSize, maxSizeMB)) {
         console.error('❌ Email too large:', {
@@ -95,16 +111,15 @@ export default {
         return;
       }
 
-      // Check rate limiting
+      // Check rate limiting (archive already saved)
       const rateLimitPerHour = parseInt(env.RATE_LIMIT_PER_HOUR || '10', 10);
       if (isRateLimited(message.from, rateLimitPerHour)) {
         console.warn('⚠️ Rate limit exceeded for:', message.from);
         return;
       }
 
-      // Parse the raw email
+      // Parse the buffered raw email
       console.log('📖 Parsing email...');
-      const rawEmail = await streamToArrayBuffer(message.raw);
       const parsed = await parseEmail(rawEmail);
 
       console.log('📝 Parsed email:', {

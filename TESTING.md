@@ -1,4 +1,4 @@
-﻿# Testing Guide for Tellglass Email Worker
+# Testing Guide for Sting9 Email Worker
 
 This guide explains how to test the email worker locally before deploying to production.
 
@@ -18,7 +18,7 @@ This guide explains how to test the email worker locally before deploying to pro
    ```bash
    curl -X POST 'http://localhost:8787/cdn-cgi/handler/email' \
      --url-query 'from=test@example.com' \
-     --url-query 'to=submit@tellglass.org' \
+     --url-query 'to=submit@sting9.org' \
      --data-binary @test/fixtures/gmail-forward.eml
    ```
 
@@ -36,13 +36,13 @@ Three sample email files are provided in `test/fixtures/`:
 ```bash
 curl -X POST 'http://localhost:8787/cdn-cgi/handler/email' \
   --url-query 'from=john.doe@example.com' \
-  --url-query 'to=submit@tellglass.org' \
+  --url-query 'to=submit@sting9.org' \
   --data-binary @test/fixtures/gmail-forward.eml
 ```
 
 **Expected Output:**
 ```
-📧 Received email: { from: 'john.doe@example.com', to: 'submit@tellglass.org', size: ... }
+📧 Received email: { from: 'john.doe@example.com', to: 'submit@sting9.org', size: ... }
 📖 Parsing email...
 📝 Parsed email: { subject: 'Fwd: Urgent: Your Account Has Been Compromised', ... }
 🔍 Extracting phishing email...
@@ -61,7 +61,7 @@ curl -X POST 'http://localhost:8787/cdn-cgi/handler/email' \
 ```bash
 curl -X POST 'http://localhost:8787/cdn-cgi/handler/email' \
   --url-query 'from=jane.smith@company.com' \
-  --url-query 'to=submit@tellglass.org' \
+  --url-query 'to=submit@sting9.org' \
   --data-binary @test/fixtures/outlook-forward.eml
 ```
 
@@ -75,7 +75,7 @@ curl -X POST 'http://localhost:8787/cdn-cgi/handler/email' \
 ```bash
 curl -X POST 'http://localhost:8787/cdn-cgi/handler/email' \
   --url-query 'from=user@example.com' \
-  --url-query 'to=submit@tellglass.org' \
+  --url-query 'to=submit@sting9.org' \
   --data-binary @test/fixtures/simple-phishing.eml
 ```
 
@@ -108,7 +108,7 @@ curl -X POST 'http://localhost:8787/cdn-cgi/handler/email' \
 for i in {1..12}; do
   curl -X POST 'http://localhost:8787/cdn-cgi/handler/email' \
     --url-query 'from=same-sender@example.com' \
-    --url-query 'to=submit@tellglass.org' \
+    --url-query 'to=submit@sting9.org' \
     --data-binary @test/fixtures/gmail-forward.eml
   echo "Sent email $i"
 done
@@ -129,7 +129,7 @@ done
 dd if=/dev/zero of=test/large.eml bs=1M count=15
 curl -X POST 'http://localhost:8787/cdn-cgi/handler/email' \
   --url-query 'from=test@example.com' \
-  --url-query 'to=submit@tellglass.org' \
+  --url-query 'to=submit@sting9.org' \
   --data-binary @test/large.eml
 ```
 
@@ -148,7 +148,7 @@ curl -X POST 'http://localhost:8787/cdn-cgi/handler/email' \
 echo "This is not a valid email format" > test/invalid.eml
 curl -X POST 'http://localhost:8787/cdn-cgi/handler/email' \
   --url-query 'from=test@example.com' \
-  --url-query 'to=submit@tellglass.org' \
+  --url-query 'to=submit@sting9.org' \
   --data-binary @test/invalid.eml
 ```
 
@@ -167,7 +167,7 @@ curl -X POST 'http://localhost:8787/cdn-cgi/handler/email' \
 
 ### Testing with Gmail
 
-1. Forward a real phishing email to `submit@tellglass.org` (use local endpoint)
+1. Forward a real phishing email to `submit@sting9.org` (use local endpoint)
 2. Configure your email server to route to local worker
 3. Or export the email as `.eml` and use curl
 
@@ -326,5 +326,5 @@ Check actual performance in logs:
 
 - Check README.md for detailed documentation
 - Review source code comments
-- File an issue: github.com/Tellglassorg/email-worker
-- Contact: support@tellglass.org
+- File an issue: github.com/sting9org/email-worker
+- Contact: support@sting9.org

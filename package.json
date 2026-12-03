@@ -17,21 +17,21 @@
     "workers",
     "email",
     "phishing",
-    "Tellglass"
+    "sting9"
   ],
-  "author": "Tellglass",
+  "author": "Tellglass Research Initiative",
   "license": "MIT",
   "dependencies": {
     "postal-mime": "^2.3.2"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20241127.0",
+    "@cloudflare/workers-types": "^5.20261201.1",
     "@typescript-eslint/eslint-plugin": "^6.21.0",
     "@typescript-eslint/parser": "^6.21.0",
     "eslint": "^8.57.0",
     "prettier": "^3.2.5",
     "typescript": "^5.3.3",
     "vitest": "^1.2.2",
-    "wrangler": "^3.22.4"
+    "wrangler": "^4.170.0"
   }
 }

@@ -1,10 +1,27 @@
 name = "tellglass-email-worker"
 main = "src/index.ts"
 compatibility_date = "2024-01-14"
+account_id = "a0040f72afe1c76d13ad0b06ea7fcbba"
 
-# Email Worker configuration
-[email]
-name = "EMAIL"
+# Workers Observability (dashboard Logs / Traces / Issues)
+[observability]
+enabled = true
+head_sampling_rate = 1
+redact_query_string = false
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = true
+persist = true
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
+persist = true
+
+[observability.issues]
+enabled = true
 
 # Environment variables
 [vars]
@@ -12,10 +29,24 @@ API_BASE_URL = "https://api.tellglass.org"
 MAX_EMAIL_SIZE_MB = "10"
 RATE_LIMIT_PER_HOUR = "10"
 
+# Private archive of every inbound raw MIME (.eml) — no public access
+[[r2_buckets]]
+binding = "EMAIL_BUCKET"
+bucket_name = "tellglass-email-raw"
+preview_bucket_name = "tellglass-email-raw-preview"
+
 # Production environment
 [env.production]
 vars = { API_BASE_URL = "https://api.tellglass.org" }
 
+[[env.production.r2_buckets]]
+binding = "EMAIL_BUCKET"
+bucket_name = "tellglass-email-raw"
+
 # Staging environment
 [env.staging]
-vars = { API_BASE_URL = "https://staging-api.tellglass.org" }
+vars = { API_BASE_URL = "https://api.tellglass.org" }
+
+[[env.staging.r2_buckets]]
+binding = "EMAIL_BUCKET"
+bucket_name = "tellglass-email-raw"

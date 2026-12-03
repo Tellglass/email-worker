@@ -64,19 +64,25 @@ export async function submitToApi(
       body: JSON.stringify(payload),
     });
 
-    const responseData: ApiResponse = await response.json();
+    const responseData = (await response.json()) as ApiResponse | Record<string, unknown>;
 
-    // Handle success response
-    if (response.ok && responseData.success) {
-      const successData = responseData as ApiSuccessResponse;
+    // Legacy envelope: { success: true, data: { submission_id } }
+    if (response.ok && isEnvelopeSuccess(responseData)) {
       return {
         success: true,
-        submissionId: successData.data.submission_id,
+        submissionId: responseData.data.submission_id,
       };
     }
 
-    // If HTTP status is OK but response doesn't have success flag,
-    // treat it as success (don't retry) but log the unexpected structure
+    // CI4 / Go flat body: { id, type, status, ... }
+    if (response.ok && isFlatSubmission(responseData)) {
+      return {
+        success: true,
+        submissionId: responseData.id,
+      };
+    }
+
+    // HTTP OK but unknown shape — still treat as success (do not retry)
     if (response.ok) {
       console.warn('API returned OK status but unexpected response structure:', responseData);
       return {
@@ -153,6 +159,18 @@ export async function submitWithRetry(
     error: 'Max retries exceeded',
     errorCode: 'MAX_RETRIES',
   };
+}
+
+function isEnvelopeSuccess(data: unknown): data is ApiSuccessResponse {
+  if (!data || typeof data !== 'object') return false;
+  const d = data as ApiSuccessResponse;
+  return d.success === true && typeof d.data?.submission_id === 'string';
+}
+
+function isFlatSubmission(data: unknown): data is { id: string } {
+  if (!data || typeof data !== 'object') return false;
+  const d = data as { id?: unknown };
+  return typeof d.id === 'string' && d.id.length > 0;
 }
 
 /**

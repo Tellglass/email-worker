@@ -1,5 +1,5 @@
 /**
- * TypeScript type definitions for Tellglass Email Worker
+ * TypeScript type definitions for Sting9 Email Worker
  */
 
 // Cloudflare Email Worker types
@@ -7,6 +7,8 @@ export interface Env {
   API_BASE_URL: string;
   MAX_EMAIL_SIZE_MB: string;
   RATE_LIMIT_PER_HOUR: string;
+  /** Private R2 bucket for raw inbound .eml archives */
+  EMAIL_BUCKET: R2Bucket;
 }
 
 // Parsed email structure from postal-mime
@@ -52,7 +54,7 @@ export interface ExtractedPhishingEmail {
   forwardedBy?: string;
 }
 
-// Tellglass API submission types
+// Sting9 API submission types
 export interface SubmissionPayload {
   type: 'email' | 'sms';
   content: string;
